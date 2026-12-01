@@ -174,4 +174,3 @@ $riwayat = array_reverse($riwayat);
 
 </body>
 </html>
-
