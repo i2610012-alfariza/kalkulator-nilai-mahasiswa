@@ -1,9 +1,11 @@
+
 <?php
 
 require_once "functions.php";
 
 // Mengambil data dari form
 $nama = $_POST['nama'];
+$nim = $_POST['nim'] ?? '-';
 $tugas = $_POST['tugas'];
 $uts = $_POST['uts'];
 $uas = $_POST['uas'];
@@ -14,6 +16,46 @@ $nilaiAkhir = hitungNilaiAkhir($tugas, $uts, $uas);
 // Menentukan nilai huruf dan keterangan
 $huruf = nilaiHuruf($nilaiAkhir);
 $status = keterangan($nilaiAkhir);
+
+
+// ======================================
+// MENYIMPAN DATA KE RIWAYAT JSON
+// ======================================
+
+// Lokasi file JSON
+$file = __DIR__ . '/data/riwayat.json';
+
+// Membuat folder data jika belum tersedia
+if (!is_dir(__DIR__ . '/data')) {
+    mkdir(__DIR__ . '/data', 0775, true);
+}
+
+// Membaca riwayat sebelumnya
+$riwayat = [];
+
+if (file_exists($file)) {
+    $isi = file_get_contents($file);
+    $riwayat = json_decode($isi, true) ?? [];
+}
+
+// Menambahkan data mahasiswa baru
+$riwayat[] = [
+    'nama' => $nama,
+    'nim' => $nim,
+    'tugas' => $tugas,
+    'uts' => $uts,
+    'uas' => $uas,
+    'nilai_akhir' => $nilaiAkhir,
+    'nilai_huruf' => $huruf,
+    'keterangan' => $status
+];
+
+// Menyimpan ke file JSON
+file_put_contents(
+    $file,
+    json_encode($riwayat, JSON_PRETTY_PRINT),
+    LOCK_EX
+);
 
 ?>
 
@@ -64,12 +106,16 @@ $status = keterangan($nilaiAkhir);
         a {
             display: block;
             text-align: center;
-            margin-top: 20px;
+            margin-top: 15px;
             background: #007bff;
             color: white;
             padding: 10px;
             text-decoration: none;
             border-radius: 5px;
+        }
+
+        a:hover {
+            background: #0056b3;
         }
     </style>
 </head>
@@ -88,17 +134,17 @@ $status = keterangan($nilaiAkhir);
 
         <tr>
             <td>Nilai Tugas</td>
-            <td><?php echo $tugas; ?></td>
+            <td><?php echo htmlspecialchars($tugas); ?></td>
         </tr>
 
         <tr>
             <td>Nilai UTS</td>
-            <td><?php echo $uts; ?></td>
+            <td><?php echo htmlspecialchars($uts); ?></td>
         </tr>
 
         <tr>
             <td>Nilai UAS</td>
-            <td><?php echo $uas; ?></td>
+            <td><?php echo htmlspecialchars($uas); ?></td>
         </tr>
 
         <tr>
@@ -121,7 +167,11 @@ $status = keterangan($nilaiAkhir);
         </tr>
     </table>
 
-    <a href="index.php">Kembali</a>
+    <a href="index.php">Kembali ke Kalkulator</a>
+
+    <a href="riwayat.php">Lihat Riwayat Mahasiswa</a>
+
+    <a href="statistik.php">Lihat Statistik Nilai</a>
 
 </div>
 
